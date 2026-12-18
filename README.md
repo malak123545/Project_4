@@ -66,7 +66,7 @@ flowchart LR
 
 ## Installation
 
-Prérequis : Python 3.14, un serveur PostgreSQL local (la CI utilise PostgreSQL 17), Git.
+Prérequis : Python 3.14, Docker (avec Docker Compose) pour PostgreSQL 17, Git.
 
 ```bash
 git clone https://github.com/malak123545/Project_4.git
@@ -89,6 +89,7 @@ cp .env.example .env
 | Variable | Rôle |
 |---|---|
 | `APP_ENV` | `dev`, `test` ou `prod` |
+| `POSTGRES_PASSWORD` | mot de passe de l'administrateur `postgres` du conteneur Docker |
 | `ADMIN_DATABASE_URL` | rôle PostgreSQL autorisé à créer bases et rôles ; utilisé uniquement par `create_db.py` |
 | `DATABASE_URL` | connexion de l'API, avec le rôle applicatif aux droits restreints |
 | `TEST_DATABASE_URL` | base dédiée aux tests, vidée à chaque lancement |
@@ -99,14 +100,17 @@ Générer une clé d'API : `python -c "import secrets; print(secrets.token_urlsa
 
 ## Base de données
 
+PostgreSQL 17 tourne dans un conteneur Docker (`docker-compose.yml`), exposé sur `localhost:5433` ; ses
+données sont conservées dans un volume Docker.
+
 ```bash
-python -m scripts.create_db
+docker compose up -d --wait                                        # démarre PostgreSQL
+docker compose exec postgres createdb -U postgres attrition_test   # base des tests (une seule fois)
+python -m scripts.create_db                                        # base attrition, tables, rôle, données
 ```
 
 Le script crée la base et les tables, crée le rôle applicatif (lecture du jeu de données, lecture et ajout dans les
 tables de traçabilité, rien d'autre) puis charge les 1 470 employés. Il est rejouable.
-
-Pour les tests, créer une base vide : `createdb attrition_test` (ou via `psql`).
 
 Schéma, gestion des accès et requêtes : [docs/database.md](docs/database.md).
 

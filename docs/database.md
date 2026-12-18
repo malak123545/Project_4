@@ -76,6 +76,7 @@ la traçabilité ne peut pas être altérée par l'API. Ces droits sont vérifi�
 ## Création
 
 ```bash
+docker compose up -d --wait     # PostgreSQL 17 dans Docker, sur localhost:5433
 python -m scripts.create_db
 ```
 
@@ -89,6 +90,6 @@ jour, et la table `employees` est rechargée à l'identique.
 | `python -m scripts.predict_employees 1 2 4` | Prédit pour des employés de la table `employees`, trace l'échange, affiche la prédiction et la réalité |
 | `python -m scripts.query_predictions --limit 20` | Affiche les dernières prédictions (entrée + résultat) |
 | `python -m scripts.query_predictions --csv data/examples/predictions.csv` | Exporte l'historique en CSV |
-| `psql "postgresql://attrition_app:…@localhost:5432/attrition" -f sql/queries.sql` | Requêtes SQL d'exemple (historique, part de départs prédits, taux réel par département, contrôle de cohérence) |
+| `psql "postgresql://attrition_app:…@localhost:5433/attrition" -f sql/queries.sql` | Requêtes SQL d'exemple (historique, part de départs prédits, taux réel par département, contrôle de cohérence) |
 
 `data/examples/predictions.csv` contient des exemples d'entrées et de sorties réelles du modèle.
