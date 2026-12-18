@@ -55,3 +55,22 @@ def predictor(trained_artifact):
     from app.ml.predictor import AttritionPredictor
 
     return AttritionPredictor.from_artifact(trained_artifact)
+
+
+API_KEY = "cle-de-test"
+
+
+@pytest.fixture(scope="session")
+def model_path(trained_artifact, tmp_path_factory):
+    from app.ml.train import save_artifact
+
+    path = tmp_path_factory.mktemp("models") / "model.joblib"
+    save_artifact(trained_artifact, path)
+    return path
+
+
+@pytest.fixture
+def api_settings(model_path):
+    from app.config import Settings
+
+    return Settings(_env_file=None, api_key=API_KEY, model_path=model_path, database_url=None)
