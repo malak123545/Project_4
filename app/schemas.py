@@ -38,8 +38,11 @@ EXAMPLE_EMPLOYEE = {
     "annes_sous_responsable_actuel": 5,
 }
 
+SMALLINT_MAX = 32_767
+INTEGER_MAX = 2_147_483_647
+
 Satisfaction = Field(ge=1, le=4, description="Note de satisfaction de 1 (faible) à 4 (élevée)")
-YearCount = Field(ge=0, description="Nombre d'années")
+YearCount = Field(ge=0, le=SMALLINT_MAX, description="Nombre d'années")
 
 
 class EmployeeFeatures(BaseModel):
@@ -49,7 +52,7 @@ class EmployeeFeatures(BaseModel):
 
     age: int = Field(ge=18, le=70, description="Âge en années")
     genre: Literal["F", "M"]
-    revenu_mensuel: int = Field(gt=0, description="Revenu mensuel brut")
+    revenu_mensuel: int = Field(gt=0, le=INTEGER_MAX, description="Revenu mensuel brut")
     statut_marital: Literal["Célibataire", "Divorcé(e)", "Marié(e)"]
     departement: Literal["Commercial", "Consulting", "Ressources Humaines"]
     poste: Literal[
@@ -63,7 +66,7 @@ class EmployeeFeatures(BaseModel):
         "Senior Manager",
         "Tech Lead",
     ]
-    nombre_experiences_precedentes: int = Field(ge=0, description="Nombre d'employeurs précédents")
+    nombre_experiences_precedentes: int = Field(ge=0, le=SMALLINT_MAX, description="Nombre d'employeurs précédents")
     annee_experience_totale: int = YearCount
     annees_dans_l_entreprise: int = YearCount
     annees_dans_le_poste_actuel: int = YearCount
@@ -77,8 +80,8 @@ class EmployeeFeatures(BaseModel):
     heure_supplementaires: int = Field(ge=0, le=1, description="1 si l'employé fait des heures supplémentaires")
     augementation_salaire_precedente: int = Field(ge=0, le=100, description="Dernière augmentation, en %")
     nombre_participation_pee: int = Field(ge=0, le=3, description="Niveau de participation au PEE, de 0 à 3")
-    nb_formations_suivies: int = Field(ge=0)
-    distance_domicile_travail: int = Field(ge=0, description="Distance domicile-travail en km")
+    nb_formations_suivies: int = Field(ge=0, le=SMALLINT_MAX)
+    distance_domicile_travail: int = Field(ge=0, le=SMALLINT_MAX, description="Distance domicile-travail en km")
     niveau_education: int = Field(ge=1, le=5, description="Niveau d'éducation de 1 à 5")
     domaine_etude: Literal[
         "Autre",
