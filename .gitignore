@@ -1,0 +1,18 @@
+# Environnement
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Artefacts générés
+models/*.joblib
+models/*.json
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+# Livrables du projet 4 et énoncé, conservés hors dépôt
+ZM_P4_*
+mission.txt
+/extrait_*.csv
