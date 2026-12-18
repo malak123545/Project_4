@@ -1,0 +1,24 @@
+_______________ coverage: platform linux, python 3.14.4-final-0 ________________
+
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+app/__init__.py                    0      0   100%
+app/config.py                     14      0   100%
+app/db/__init__.py                 0      0   100%
+app/db/models.py                  55      0   100%
+app/db/repository.py              21      0   100%
+app/db/session.py                 16      9    44%   13-17, 21-25
+app/main.py                       43      0   100%
+app/ml/__init__.py                 0      0   100%
+app/ml/features.py                62      0   100%
+app/ml/predictor.py               25      0   100%
+app/ml/train.py                   49      9    82%   88-95, 99
+app/schemas.py                    50      0   100%
+app/security.py                   10      0   100%
+scripts/__init__.py                0      0   100%
+scripts/create_db.py              54     13    76%   72-85, 89
+scripts/predict_employees.py      32     11    66%   38-53, 57
+scripts/query_predictions.py      40     13    68%   47-60, 68
+------------------------------------------------------------
+TOTAL                            471     55    88%
+100 passed in 4.43s

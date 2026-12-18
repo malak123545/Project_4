@@ -191,6 +191,9 @@ pytest --cov --cov-report=term-missing --cov-report=html   # rapport de couvertu
 
 Sans `TEST_DATABASE_URL`, les tests PostgreSQL sont ignorés avec un message explicite.
 
+Dernier rapport de couverture (100 tests, 88 %) : [reports/coverage.txt](reports/coverage.txt). La CI publie à
+chaque exécution le rapport XML et HTML en artefact.
+
 ## CI/CD
 
 Fichier : [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml).
