@@ -1,5 +1,5 @@
 -- Requêtes d'exemple sur la base attrition.
--- Usage : psql "postgresql://attrition_app:<mot_de_passe>@localhost:5432/attrition" -f sql/queries.sql
+-- Usage : psql "postgresql://attrition_app:<mot_de_passe>@localhost:5433/attrition" -f sql/queries.sql
 
 -- 1. Les 10 dernières prédictions, entrée et résultat
 SELECT i.id, i.created_at, i.poste, i.age, i.heure_supplementaires,
