@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "database: test qui nécessite une base PostgreSQL (TEST_DATABASE_URL)",
+]
