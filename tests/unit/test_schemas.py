@@ -88,3 +88,18 @@ def test_accepts_the_boundaries_of_each_scale():
         annees_dans_l_entreprise=8,
         annee_experience_totale=8,
     ))
+
+
+@pytest.mark.parametrize("field, value", [
+    ("nb_formations_suivies", 40_000),
+    ("nombre_experiences_precedentes", 40_000),
+    ("annee_experience_totale", 40_000),
+    ("distance_domicile_travail", 40_000),
+    ("revenu_mensuel", 3_000_000_000),
+])
+def test_rejects_a_value_too_large_to_be_stored(field, value):
+    overrides = {field: value}
+    if field == "annee_experience_totale":
+        overrides["annees_dans_l_entreprise"] = 6
+    with pytest.raises(ValidationError):
+        EmployeeFeatures(**make_payload(**overrides))
