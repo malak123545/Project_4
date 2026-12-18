@@ -1,0 +1,113 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests et couverture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+          POSTGRES_DB: attrition_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: test
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:${{ secrets.TEST_DB_PASSWORD }}@localhost:5432/attrition_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: Lancer les tests avec couverture
+        run: >-
+          pytest -rs
+          --cov --cov-report=term-missing --cov-report=xml --cov-report=html
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: |
+            coverage.xml
+            htmlcov/
+
+  deploy:
+    name: Livraison (${{ github.ref_name == 'main' && 'prod' || 'dev' }})
+    needs: tests
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+    env:
+      APP_ENV: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+      API_KEY: ${{ secrets.API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Installer les dépendances d'exécution
+        run: pip install -r requirements.txt
+
+      - name: Entraîner le modèle
+        run: python -m app.ml.train
+
+      - name: Vérifier le démarrage de l'API
+        run: |
+          uvicorn app.main:app --port 8000 &
+          for attempt in $(seq 1 20); do
+            curl -sf http://localhost:8000/health && break
+            sleep 1
+          done
+          curl -sf http://localhost:8000/health
+          status=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://localhost:8000/predict)
+          test "$status" = "401"
+
+      - name: Publier le paquet de déploiement
+        uses: actions/upload-artifact@v4
+        with:
+          name: attrition-api-${{ env.APP_ENV }}-${{ github.sha }}
+          path: |
+            app/
+            scripts/
+            sql/
+            data/raw/
+            models/model.joblib
+            requirements.txt
+            .env.example
